@@ -14,28 +14,16 @@ import edu.curso.model.Fornecedor;
 
 public class FornecedorImplMariaDB implements FornecedorDAO {
 
-    private static final String DB_URI = "jdbc:mariadb://localhost:3306/farmacia";
-    private static final String DB_USER = "root";
-    private static final String DB_PASS = "123456";
-
-    private Connection con;
-
-    public FornecedorImplMariaDB() {
-        try {
-            Class.forName("org.mariadb.jdbc.Driver");
-            con = DriverManager.getConnection(DB_URI, DB_USER, DB_PASS);
-            System.out.println("Conectado ao banco de dados (Fornecedor)...");
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-    }
+    private Connection getConnection() {
+        return MariaDBDriver.getInstance().getConnection();
+    }    
 
     @Override
     public void save(Fornecedor f) {
         try {
             String sql = "INSERT INTO fornecedor (nome, cnpj, endereco, telefone, email) VALUES (?, ?, ?, ?, ?)";
 
-            PreparedStatement stm = con.prepareStatement(sql);
+            PreparedStatement stm = getConnection().prepareStatement(sql);
             stm.setString(1, f.getNome());
             stm.setString(2, f.getCnpj());
             stm.setString(3, f.getEndereco());
@@ -55,7 +43,7 @@ public class FornecedorImplMariaDB implements FornecedorDAO {
         try {
             String sql = "UPDATE fornecedor SET nome=?, cnpj=?, endereco=?, telefone=?, email=? WHERE id=?";
 
-            PreparedStatement stm = con.prepareStatement(sql);
+            PreparedStatement stm = getConnection().prepareStatement(sql);
             stm.setString(1, f.getNome());
             stm.setString(2, f.getCnpj());
             stm.setString(3, f.getEndereco());
@@ -76,7 +64,7 @@ public class FornecedorImplMariaDB implements FornecedorDAO {
         try {
             String sql = "DELETE FROM fornecedor WHERE id=?";
 
-            PreparedStatement stm = con.prepareStatement(sql);
+            PreparedStatement stm = getConnection().prepareStatement(sql);
             stm.setLong(1, f.getId());
 
             stm.executeUpdate();
@@ -94,7 +82,7 @@ public class FornecedorImplMariaDB implements FornecedorDAO {
         try {
             String sql = "SELECT * FROM fornecedor";
 
-            PreparedStatement stm = con.prepareStatement(sql);
+            PreparedStatement stm = getConnection().prepareStatement(sql);
             ResultSet rs = stm.executeQuery();
 
             while (rs.next()) {
@@ -125,7 +113,7 @@ public class FornecedorImplMariaDB implements FornecedorDAO {
         try {
             String sql = "SELECT * FROM fornecedor WHERE id=?";
 
-            PreparedStatement stm = con.prepareStatement(sql);
+            PreparedStatement stm = getConnection().prepareStatement(sql);
             stm.setLong(1, id);
 
             ResultSet rs = stm.executeQuery();
@@ -156,7 +144,7 @@ public class FornecedorImplMariaDB implements FornecedorDAO {
         try {
             String sql = "SELECT * FROM fornecedor WHERE cnpj=?";
 
-            PreparedStatement stm = con.prepareStatement(sql);
+            PreparedStatement stm = getConnection().prepareStatement(sql);
             stm.setString(1, cnpj);
 
             ResultSet rs = stm.executeQuery();
@@ -187,7 +175,7 @@ public class FornecedorImplMariaDB implements FornecedorDAO {
         try {
             String sql = "SELECT * FROM fornecedor WHERE nome LIKE ?";
 
-            PreparedStatement stm = con.prepareStatement(sql);
+            PreparedStatement stm = getConnection().prepareStatement(sql);
             stm.setString(1, "%" + nome + "%");
 
             ResultSet rs = stm.executeQuery();

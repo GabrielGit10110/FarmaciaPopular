@@ -12,26 +12,9 @@ import edu.curso.control.FuncionarioDAO;
 import edu.curso.model.Funcionario;
 
 public class FuncionarioImplMariaDB implements FuncionarioDAO {
-    private static final String DB_URI = "jdbc:mariadb://localhost:3306/farmacia";
-    private static final String DB_USER = "root";
-    private static final String DB_PASS = "123456";
 
-    private Connection con;
-
-    public FuncionarioImplMariaDB() {
-        try {
-            Class.forName("org.mariadb.jdbc.Driver");
-            System.out.println("Driver carregado...");
-            con = DriverManager.getConnection(DB_URI, DB_USER, DB_PASS);
-            System.out.println("Conectando ao banco de dados (Funcionario)...");
-        } catch (ClassNotFoundException e) {
-            System.out.println("Erro ao carregar o Driver...");
-            e.printStackTrace();
-        } catch (SQLException e) {
-            System.out.println("Erro ao conectar ao banco de dados");
-            e.printStackTrace();
-        }
-
+    private Connection getConnection() {
+        return MariaDBDriver.getInstance().getConnection();
     }
 
     @Override
@@ -41,7 +24,7 @@ public class FuncionarioImplMariaDB implements FuncionarioDAO {
         try {
             String sqlCommand = "SELECT * FROM funcionario ";
 
-            PreparedStatement stm = con.prepareStatement(sqlCommand);
+            PreparedStatement stm = getConnection().prepareStatement(sqlCommand);
             ResultSet rs = stm.executeQuery();
             System.out.println("Buscando todos os funcionarios do banco...");
             while (rs.next()) {
@@ -76,7 +59,7 @@ public class FuncionarioImplMariaDB implements FuncionarioDAO {
         try {
             String sql = "INSERT INTO funcionario (nome, telefone, registro, email, cargo) VALUES(?, ?, ?, ?, ?)";
             
-            PreparedStatement stm = con.prepareStatement(sql);
+            PreparedStatement stm = getConnection().prepareStatement(sql);
             stm.setString(1, fu.getNome());
             stm.setString(2, fu.getTelefone());
             stm.setString(3, fu.getRegistro());
@@ -97,7 +80,7 @@ public class FuncionarioImplMariaDB implements FuncionarioDAO {
             String sql = "DELETE FROM funcionario "+
                          "WHERE id = ?";
 
-            PreparedStatement stm = con.prepareStatement(sql);
+            PreparedStatement stm = getConnection().prepareStatement(sql);
             stm.setLong(1, fu.getId());
             
             stm.executeUpdate();
@@ -114,7 +97,7 @@ public class FuncionarioImplMariaDB implements FuncionarioDAO {
             String sql = "UPDATE funcionario SET nome=?, telefone=?, registro=?, email=?, cargo=? "+
                          "WHERE id = ? ";
 
-            PreparedStatement stm = con.prepareStatement(sql);
+            PreparedStatement stm = getConnection().prepareStatement(sql);
             stm.setString(1, fu.getNome());
             stm.setString(2, fu.getTelefone());
             stm.setString(3, fu.getRegistro());
@@ -139,7 +122,7 @@ public class FuncionarioImplMariaDB implements FuncionarioDAO {
             String sql = "SELECT * FROM funcionario "+
                          "WHERE id = ?";
 
-            PreparedStatement stm = con.prepareStatement(sql);
+            PreparedStatement stm = getConnection().prepareStatement(sql);
             stm.setLong(1, id);
             ResultSet rs = stm.executeQuery();
 
@@ -179,7 +162,7 @@ public class FuncionarioImplMariaDB implements FuncionarioDAO {
             String sql = "SELECT * FROM funcionario "+
                          "WHERE nome LIKE ?";
 
-            PreparedStatement stm = con.prepareStatement(sql);
+            PreparedStatement stm = getConnection().prepareStatement(sql);
             stm.setString(1, "%" + nome + "%");
             ResultSet rs = stm.executeQuery();
             System.out.println("Funcionarios encontrados no banco...");
@@ -219,7 +202,7 @@ public class FuncionarioImplMariaDB implements FuncionarioDAO {
             String sql = "SELECT * FROM funcionario "+
                          "WHERE registro = ?";
 
-            PreparedStatement stm = con.prepareStatement(sql);
+            PreparedStatement stm = getConnection().prepareStatement(sql);
             stm.setString(1, registroInput);
             ResultSet rs = stm.executeQuery();
             System.out.println("Funcionario encontrado no banco...");

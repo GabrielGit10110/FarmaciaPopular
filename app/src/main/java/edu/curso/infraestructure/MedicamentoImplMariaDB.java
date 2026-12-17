@@ -13,26 +13,9 @@ import edu.curso.control.MedicamentoDAO;
 import edu.curso.model.Medicamento;
 
 public class MedicamentoImplMariaDB implements MedicamentoDAO {
-    private static final String DB_URI = "jdbc:mariadb://localhost:3306/farmacia";
-    private static final String DB_USER = "root";
-    private static final String DB_PASS = "123456";
 
-    private Connection con;
-
-    public MedicamentoImplMariaDB() {
-        try {
-            Class.forName("org.mariadb.jdbc.Driver");
-            System.out.println("Driver carregado...");
-            con = DriverManager.getConnection(DB_URI, DB_USER, DB_PASS);
-            System.out.println("Conectando ao banco de dados (Medicamento)...");
-        } catch (ClassNotFoundException e) {
-            System.out.println("Erro ao carregar o Driver...");
-            e.printStackTrace();
-        } catch (SQLException e) {
-            System.out.println("Erro ao conectar ao banco de dados");
-            e.printStackTrace();
-        }
-
+    private Connection getConnection() {
+        return MariaDBDriver.getInstance().getConnection();
     }
 
     @Override
@@ -42,7 +25,7 @@ public class MedicamentoImplMariaDB implements MedicamentoDAO {
         try {
             String sqlCommand = "SELECT * FROM medicamento ";
 
-            PreparedStatement stm = con.prepareStatement(sqlCommand);
+            PreparedStatement stm = getConnection().prepareStatement(sqlCommand);
             ResultSet rs = stm.executeQuery();
             System.out.println("Buscando todos os medicamentos do banco...");
             while (rs.next()) {
@@ -81,7 +64,7 @@ public class MedicamentoImplMariaDB implements MedicamentoDAO {
                          "data_de_vencimento, farmacia_popular, valor) "+
                          "VALUES(?, ?, ?, ?, ?, ?)";
             
-            PreparedStatement stm = con.prepareStatement(sql);
+            PreparedStatement stm = getConnection().prepareStatement(sql);
             stm.setString(1, m.getNome());
             stm.setString(2, m.getCodBarras());
             stm.setDate(3, 
@@ -107,7 +90,7 @@ public class MedicamentoImplMariaDB implements MedicamentoDAO {
             String sql = "DELETE FROM medicamento "+
                          "WHERE id = ?";
 
-            PreparedStatement stm = con.prepareStatement(sql);
+            PreparedStatement stm = getConnection().prepareStatement(sql);
             stm.setLong(1, m.getId());
             
             stm.executeUpdate();
@@ -125,7 +108,7 @@ public class MedicamentoImplMariaDB implements MedicamentoDAO {
                          "data_de_vencimento=?, farmacia_popular=?, valor=? "+
                          "WHERE id = ? ";
 
-            PreparedStatement stm = con.prepareStatement(sql);
+            PreparedStatement stm = getConnection().prepareStatement(sql);
             stm.setString(1, m.getNome());
             stm.setString(2, m.getCodBarras());
             stm.setDate(3, 
@@ -155,7 +138,7 @@ public class MedicamentoImplMariaDB implements MedicamentoDAO {
             String sql = "SELECT * FROM medicamento "+
                          "WHERE id = ?";
 
-            PreparedStatement stm = con.prepareStatement(sql);
+            PreparedStatement stm = getConnection().prepareStatement(sql);
             stm.setLong(1, id);
             ResultSet rs = stm.executeQuery();
 
@@ -196,7 +179,7 @@ public class MedicamentoImplMariaDB implements MedicamentoDAO {
             String sql = "SELECT * FROM medicamento "+
                          "WHERE nome LIKE ?";
 
-            PreparedStatement stm = con.prepareStatement(sql);
+            PreparedStatement stm = getConnection().prepareStatement(sql);
             stm.setString(1, "%" + nome + "%");
             ResultSet rs = stm.executeQuery();
             System.out.println("Medicamentos encontrados no banco...");
@@ -237,7 +220,7 @@ public class MedicamentoImplMariaDB implements MedicamentoDAO {
             String sql = "SELECT * FROM medicamento "+
                          "WHERE codigo_de_barras = ?";
 
-            PreparedStatement stm = con.prepareStatement(sql);
+            PreparedStatement stm = getConnection().prepareStatement(sql);
             stm.setString(1, codBarras);
             ResultSet rs = stm.executeQuery();
             System.out.println("Medicamento encontrado no banco...");

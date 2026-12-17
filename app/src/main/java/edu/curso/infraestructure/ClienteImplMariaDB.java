@@ -14,25 +14,8 @@ import edu.curso.model.Cliente;
 
 public class ClienteImplMariaDB implements ClienteDAO {
 
-    private static final String DB_URI = "jdbc:mariadb://localhost:3306/farmacia";
-    private static final String DB_USER = "root";
-    private static final String DB_PASS = "123456";
-
-    private Connection con;
-
-    public ClienteImplMariaDB() {
-        try {
-            Class.forName("org.mariadb.jdbc.Driver");
-            con = DriverManager.getConnection(DB_URI, DB_USER, DB_PASS);
-            System.out.println("Conectado ao banco de dados do Cliente");
-        } catch (ClassNotFoundException e) {
-            System.out.println("Erro ao carregar o Driver...");
-            e.printStackTrace();
-        } catch (SQLException e) {
-            System.out.println("Erro ao conectar ao banco de dados");
-            e.printStackTrace();
-        }
-
+    private Connection getConnection() {
+        return MariaDBDriver.getInstance().getConnection();
     }
 
     @Override
@@ -40,7 +23,7 @@ public class ClienteImplMariaDB implements ClienteDAO {
         try {
             String sql = "INSERT INTO cliente (nome, cpf, endereco, telefone, data_nascimento, rPopular) VALUES (?, ?, ?, ?, ?, ?)";
 
-            PreparedStatement stm = con.prepareStatement(sql);
+            PreparedStatement stm = getConnection().prepareStatement(sql);
             stm.setString(1, c.getNome());
             stm.setString(2, c.getCpf());
             stm.setString(3, c.getEndereco());
@@ -60,10 +43,10 @@ public class ClienteImplMariaDB implements ClienteDAO {
     public void update(long id, Cliente c) {
          try {
 
-            String sql = "UPDATE cliente SET nome=?, cpf=?, endereco=?, telefone=?, data_nascimento=?, rPopular=?"+
+            String sql = "UPDATE cliente SET nome=?, cpf=?, endereco=?, telefone=?, data_nascimento=?, rPopular=? "+
                          "WHERE id = ? ";
     
-            PreparedStatement stm = con.prepareStatement(sql);
+            PreparedStatement stm = getConnection().prepareStatement(sql);
             stm.setString(1, c.getNome());
             stm.setString(2, c.getCpf());
             stm.setString(3, c.getEndereco());
@@ -86,7 +69,7 @@ public class ClienteImplMariaDB implements ClienteDAO {
         try {
             String sql = "DELETE FROM cliente " + "WHERE id = ?";
 
-            PreparedStatement stm = con.prepareStatement(sql);
+            PreparedStatement stm = getConnection().prepareStatement(sql);
             stm.setLong(1, c.getId());
             
             stm.executeUpdate();
@@ -104,7 +87,7 @@ public class ClienteImplMariaDB implements ClienteDAO {
         try {
             String sqlCommand = "SELECT * FROM cliente ";
 
-            PreparedStatement stm = con.prepareStatement(sqlCommand);
+            PreparedStatement stm = getConnection().prepareStatement(sqlCommand);
             ResultSet rs = stm.executeQuery();
             System.out.println("Buscando todos os clientes do banco...");
             while (rs.next()) {
@@ -144,7 +127,7 @@ public class ClienteImplMariaDB implements ClienteDAO {
             String sql = "SELECT * FROM cliente "+
                          "WHERE id = ?";
 
-            PreparedStatement stm = con.prepareStatement(sql);
+            PreparedStatement stm = getConnection().prepareStatement(sql);
             stm.setLong(1, id);
             ResultSet rs = stm.executeQuery();
 
@@ -186,7 +169,7 @@ public class ClienteImplMariaDB implements ClienteDAO {
             String sql = "SELECT * FROM cliente "+
                          "WHERE nome LIKE ?";
 
-            PreparedStatement stm = con.prepareStatement(sql);
+            PreparedStatement stm = getConnection().prepareStatement(sql);
             stm.setString(1, "%" + nome + "%");
             ResultSet rs = stm.executeQuery();
 
@@ -227,7 +210,7 @@ public class ClienteImplMariaDB implements ClienteDAO {
         try {
             String sql = "SELECT * FROM cliente WHERE cpf=?";
 
-            PreparedStatement stm = con.prepareStatement(sql);
+            PreparedStatement stm = getConnection().prepareStatement(sql);
             stm.setString(1, cpf);
 
             ResultSet rs = stm.executeQuery();
